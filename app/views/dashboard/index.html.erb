@@ -1,0 +1,72 @@
+<div class="space-y-6">
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <h2 class="text-lg font-medium text-gray-900">Recent Uploads</h2>
+      <div class="mt-4 space-y-4">
+        <% @input_sources.each do |input_source| %>
+          <div class="bg-gray-50 p-4 rounded-md">
+            <div class="flex justify-between items-center">
+              <div>
+                <h3 class="text-sm font-medium text-gray-900">
+                  <%= input_source.source_type.titleize %>
+                  <span class="text-gray-500">
+                    (<%= time_ago_in_words(input_source.created_at) %> ago)
+                  </span>
+                </h3>
+                <p class="mt-1 text-sm text-gray-500">
+                  <%= truncate(input_source.source_data || "File Upload", length: 50) %>
+                </p>
+              </div>
+              <div class="flex items-center space-x-4">
+                <% if input_source.video&.file&.attached? %>
+                  <%= link_to "View Video", rails_blob_path(input_source.video.file, disposition: "attachment"), class: "text-indigo-600 hover:text-indigo-900" %>
+                <% end %>
+                <% if input_source.script %>
+                  <span class="text-green-600">Script Generated</span>
+                <% end %>
+              </div>
+            </div>
+
+            <% if input_source.video %>
+              <div class="mt-4">
+                <p class="text-sm text-gray-500">
+                  Status: <span class="font-medium"><%= input_source.video.status %></span>
+                </p>
+                <% if input_source.video.clips.any? %>
+                  <div class="mt-2 space-y-2">
+                    <h4 class="text-sm font-medium text-gray-900">Clips</h4>
+                    <% input_source.video.clips.each do |clip| %>
+                      <div class="bg-white p-2 rounded border">
+                        <p class="text-sm text-gray-500">
+                          <%= clip.title %> (<%= clip.status %>)
+                        </p>
+                        <% if clip.file.attached? %>
+                          <video controls class="mt-2 w-full max-w-md">
+                            <source src="<%= rails_blob_path(clip.file) %>" type="video/mp4">
+                          </video>
+                        <% end %>
+                      </div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:p-6">
+      <div class="sm:flex sm:items-center">
+        <div class="sm:flex-auto">
+          <h2 class="text-lg font-medium text-gray-900">Quick Actions</h2>
+        </div>
+        <div class="mt-4 sm:mt-0 sm:ml-16 sm:flex-none">
+          <%= link_to "New Upload", new_input_source_path, class: "inline-flex items-center justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:w-auto" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 
